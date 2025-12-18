@@ -42,7 +42,7 @@ class _PinFallbackScreenState extends State<PinFallbackScreen> {
         centerTitle: true,
       ),
       body: Padding(
-        padding: const EdgeInsets.all(28),
+        padding: const EdgeInsets.symmetric(vertical: 28,horizontal: 28),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [

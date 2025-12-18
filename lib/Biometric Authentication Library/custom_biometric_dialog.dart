@@ -16,7 +16,7 @@ class CustomBiometricDialog extends StatelessWidget {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       insetPadding: const EdgeInsets.symmetric(horizontal: 24),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 28, 24, 20),
+        padding: const EdgeInsets.symmetric(horizontal: 20,vertical: 20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -29,15 +29,15 @@ class CustomBiometricDialog extends StatelessWidget {
               ),
               child: Icon(
                 Icons.fingerprint,
-                size: 48,
-                color: Theme.of(context).colorScheme.primary,
+                size: 50,
+                color: Colors.white,
               ),
             ),
 
-            const SizedBox(height: 20),
+             SizedBox(height: 20),
 
             // Title
-            const Text(
+             Text(
               "Secure Login",
               style: TextStyle(
                 fontSize: 20,
@@ -45,10 +45,10 @@ class CustomBiometricDialog extends StatelessWidget {
               ),
             ),
 
-            const SizedBox(height: 8),
+             SizedBox(height: 8),
 
             // Subtitle
-            const Text(
+             Text(
               "Authenticate using Face ID or Fingerprint",
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -57,7 +57,7 @@ class CustomBiometricDialog extends StatelessWidget {
               ),
             ),
 
-            const SizedBox(height: 28),
+             SizedBox(height: 28),
 
             // Primary button
             SizedBox(
