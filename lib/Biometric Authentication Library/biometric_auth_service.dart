@@ -13,7 +13,7 @@ class BiometricAuthService {
       return await _auth.authenticate(
         localizedReason: 'Authenticate using biometrics',
         options: const AuthenticationOptions(
-          biometricOnly: false, // allows system PIN fallback
+          biometricOnly: false,
           stickyAuth: true,
         ),
       );

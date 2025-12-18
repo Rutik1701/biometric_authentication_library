@@ -1,16 +1,29 @@
-import 'package:biometric_auth_library/Biometric%20Authentication%20Library/biometric_custom_dialog.dart';
-import 'package:biometric_auth_library/Biometric%20Authentication%20Library/biometric_service.dart';
-import 'package:biometric_auth_library/Biometric%20Authentication%20Library/fallback_pin_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:biometric_auth_library/Biometric%20Authentication%20Library/biometric_auth_service.dart';
+import 'package:biometric_auth_library/Biometric%20Authentication%20Library/custom_biometric_dialog.dart';
+import 'package:biometric_auth_library/Biometric%20Authentication%20Library/pin_fall_back_screen.dart';
 
-
-
-class LoginScreen extends StatelessWidget {
+class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
+  @override
+  State<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends State<LoginScreen> {
+  bool _isAuthenticating = false;
+
   Future<void> _startBiometric(BuildContext context) async {
+    if (_isAuthenticating) return;
+
+    setState(() => _isAuthenticating = true);
+
     final auth = BiometricAuthService();
     final success = await auth.authenticate();
+
+    setState(() => _isAuthenticating = false);
+
+    if (!mounted) return;
 
     if (success) {
       _goHome(context);
@@ -20,7 +33,7 @@ class LoginScreen extends StatelessWidget {
         MaterialPageRoute(builder: (_) => const PinFallbackScreen()),
       );
 
-      if (pinOk == true) _goHome(context);
+      if (pinOk == true && mounted) _goHome(context);
     }
   }
 
@@ -46,7 +59,7 @@ class LoginScreen extends StatelessWidget {
             context,
             MaterialPageRoute(builder: (_) => const PinFallbackScreen()),
           ).then((ok) {
-            if (ok == true) _goHome(context);
+            if (ok == true && mounted) _goHome(context);
           });
         },
       ),
@@ -57,9 +70,30 @@ class LoginScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: Center(
-        child: ElevatedButton(
+        child: _isAuthenticating
+            ? Column(
+          mainAxisSize: MainAxisSize.min,
+          children: const [
+            CircularProgressIndicator(),
+            SizedBox(height: 16),
+            Text("Authenticating..."),
+          ],
+        )
+            : ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 32,
+              vertical: 14,
+            ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
+          ),
           onPressed: () => _showCustomDialog(context),
-          child: const Text("Login Securely"),
+          child: const Text(
+            "Login Securely",
+            style: TextStyle(fontSize: 16),
+          ),
         ),
       ),
     );
@@ -75,7 +109,7 @@ class HomeScreen extends StatelessWidget {
       body: Center(
         child: Text(
           "Authenticated 🎉",
-          style: TextStyle(fontSize: 22),
+          style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
         ),
       ),
     );
