@@ -197,33 +197,91 @@ class CustomBiometricDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      title: const Text("Secure Login"),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: const [
-          Icon(Icons.fingerprint, size: 64),
-          SizedBox(height: 12),
-          Text(
-            "Use Face ID or Fingerprint to continue",
-            textAlign: TextAlign.center,
-          ),
-        ],
+    return Dialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 28, 24, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Top icon container
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.fingerprint,
+                size: 48,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+            ),
+
+            const SizedBox(height: 20),
+
+            // Title
+            const Text(
+              "Secure Login",
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+
+            const SizedBox(height: 8),
+
+            // Subtitle
+            const Text(
+              "Authenticate using Face ID or Fingerprint",
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 14,
+                color: Colors.grey,
+              ),
+            ),
+
+            const SizedBox(height: 28),
+
+            // Primary button
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+                onPressed: onAuthenticate,
+                child: const Text(
+                  "Continue",
+                  style: TextStyle(fontSize: 16),
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 12),
+
+            // PIN fallback
+            TextButton(
+              onPressed: onPin,
+              child: const Text(
+                "Use PIN instead",
+                style: TextStyle(fontSize: 14),
+              ),
+            ),
+          ],
+        ),
       ),
-      actions: [
-        TextButton(
-          onPressed: onPin,
-          child: const Text("Use PIN"),
-        ),
-        ElevatedButton(
-          onPressed: onAuthenticate,
-          child: const Text("Continue"),
-        ),
-      ],
     );
   }
 }
+
+
+
+
 
 ```
 ## 🔢 PIN Fallback Screen 🚀 Usage 
@@ -238,38 +296,120 @@ class PinFallbackScreen extends StatefulWidget {
 }
 
 class _PinFallbackScreenState extends State<PinFallbackScreen> {
-  final controller = TextEditingController();
+  final TextEditingController _controller = TextEditingController();
   final String correctPin = "1234";
 
+  bool _isError = false;
+
   void _verifyPin() {
-    if (controller.text == correctPin) {
+    if (_controller.text == correctPin) {
       Navigator.pop(context, true);
     } else {
+      setState(() => _isError = true);
+
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Wrong PIN")),
+        const SnackBar(
+          content: Text("Incorrect PIN"),
+          behavior: SnackBarBehavior.floating,
+        ),
       );
     }
   }
 
   @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Enter PIN")),
+      appBar: AppBar(
+        title: const Text("PIN Verification"),
+        centerTitle: true,
+      ),
       body: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(28),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
+            const SizedBox(height: 20),
+
+            // Lock icon
+            Icon(
+              Icons.lock_outline,
+              size: 64,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+
+            const SizedBox(height: 16),
+
+            const Text(
+              "Enter your PIN",
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+
+            const SizedBox(height: 8),
+
+            const Text(
+              "Use your 4-digit PIN to continue",
+              style: TextStyle(color: Colors.grey),
+            ),
+
+            const SizedBox(height: 32),
+
+            // PIN field
             TextField(
-              controller: controller,
+              controller: _controller,
               obscureText: true,
               keyboardType: TextInputType.number,
               maxLength: 4,
-              decoration: const InputDecoration(labelText: "4-digit PIN"),
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 24,
+                letterSpacing: 12,
+              ),
+              decoration: InputDecoration(
+                counterText: "",
+                hintText: "• • • •",
+                errorText: _isError ? "Incorrect PIN" : null,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  borderSide: BorderSide(
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                ),
+              ),
+              onChanged: (_) {
+                if (_isError) setState(() => _isError = false);
+              },
             ),
+
             const SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: _verifyPin,
-              child: const Text("Verify"),
+
+            // Verify button
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+                onPressed: _verifyPin,
+                child: const Text(
+                  "Verify PIN",
+                  style: TextStyle(fontSize: 16),
+                ),
+              ),
             ),
           ],
         ),
@@ -278,15 +418,36 @@ class _PinFallbackScreenState extends State<PinFallbackScreen> {
   }
 }
 
+
 ```
 ## 🔑 Login Screen (Complete Flow) 🚀 Usage 
 ```
-class LoginScreen extends StatelessWidget {
+import 'package:flutter/material.dart';
+import 'package:biometric_auth_library/Biometric%20Authentication%20Library/biometric_auth_service.dart';
+import 'package:biometric_auth_library/Biometric%20Authentication%20Library/custom_biometric_dialog.dart';
+import 'package:biometric_auth_library/Biometric%20Authentication%20Library/pin_fall_back_screen.dart';
+
+class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
+  @override
+  State<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends State<LoginScreen> {
+  bool _isAuthenticating = false;
+
   Future<void> _startBiometric(BuildContext context) async {
+    if (_isAuthenticating) return;
+
+    setState(() => _isAuthenticating = true);
+
     final auth = BiometricAuthService();
     final success = await auth.authenticate();
+
+    setState(() => _isAuthenticating = false);
+
+    if (!mounted) return;
 
     if (success) {
       _goHome(context);
@@ -296,7 +457,7 @@ class LoginScreen extends StatelessWidget {
         MaterialPageRoute(builder: (_) => const PinFallbackScreen()),
       );
 
-      if (pinOk == true) _goHome(context);
+      if (pinOk == true && mounted) _goHome(context);
     }
   }
 
@@ -322,7 +483,7 @@ class LoginScreen extends StatelessWidget {
             context,
             MaterialPageRoute(builder: (_) => const PinFallbackScreen()),
           ).then((ok) {
-            if (ok == true) _goHome(context);
+            if (ok == true && mounted) _goHome(context);
           });
         },
       ),
@@ -333,14 +494,53 @@ class LoginScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: Center(
-        child: ElevatedButton(
+        child: _isAuthenticating
+            ? Column(
+          mainAxisSize: MainAxisSize.min,
+          children: const [
+            CircularProgressIndicator(),
+            SizedBox(height: 16),
+            Text("Authenticating..."),
+          ],
+        )
+            : ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 32,
+              vertical: 14,
+            ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
+          ),
           onPressed: () => _showCustomDialog(context),
-          child: const Text("Login Securely"),
+          child: const Text(
+            "Login Securely",
+            style: TextStyle(fontSize: 16),
+          ),
         ),
       ),
     );
   }
 }
+
+class HomeScreen extends StatelessWidget {
+  const HomeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Scaffold(
+      body: Center(
+        child: Text(
+          "Authenticated 🎉",
+          style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
+        ),
+      ),
+    );
+  }
+}
+
+
 
 
 ```
